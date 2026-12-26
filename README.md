@@ -39,24 +39,6 @@ No code changes. Two steps:
 
 Reload the page and the characteristic appears as a tick box with the year of its data. Countries missing from the file show "no data". Codes that are not countries, such as World Bank aggregates, are skipped. Run `node test.js` to check every file.
 
-### From Stata
-
-A sketch for a WDI indicator. It has not been run in Stata, so check the result.
-
-```stata
-ssc install wbopendata
-wbopendata, indicator(SL.EMP.TOTL.SP.ZS) clear long latest
-keep countrycode year sl_emp_totl_sp_zs
-rename (countrycode sl_emp_totl_sp_zs) (iso3 value1)
-drop if missing(value1)
-gen value2 = 100 - value1
-reshape long value, i(iso3) j(c)
-gen category = cond(c == 1, "Employed", "Not employed")
-order iso3 category value year
-drop c
-export delimited using "data/employment.csv", replace
-```
-
 ## Credit line
 
 The appendix text ends with a credit line. To change it, open `index.html` and find `const CREDIT`. The page address is added by itself on GitHub Pages.
