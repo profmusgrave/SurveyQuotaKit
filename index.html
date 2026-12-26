@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurveyQuotaKit</title>
+<meta name="claude:search" content="SurveyQuotaKit is a survey quota calculator. Choose a country, a sample size, age bands and tolerances, and read target, lowest and highest respondents by sex, age, urban or rural, education, region or your own characteristic, then copy the quota list or download it. It covers 236 countries and areas and suggests pooling small groups. It also writes appendix text with a credit line. White page with a dark green header, serif headings and a ruled statistical table.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111614);--ink:light-dark(#17201c,#e9efec);--soft:light-dark(#586560,#a3b1ab);--line:light-dark(#d5dcd8,#2d3a34);--field:light-dark(#f3f6f4,#171f1c);--in:light-dark(#fff,#0e1311);--head:light-dark(#12382f,#0b241e);--acc:light-dark(#12614d,#74d1b5);--on:light-dark(#fff,#06120e);--hi:light-dark(#fff0c2,#453a12);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:972px;margin:auto;padding-inline:16px}section{padding-block:28px}section+section .wrap{border-top:1px solid var(--line);padding-top:26px}
+h1,h2,h3,legend,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.2}h1{font-size:32px;margin:0}h2{font-size:25px;margin:0}h3{font-size:20px;margin:0}p{margin:0;max-width:70ch}a{color:var(--acc);text-underline-offset:2px}
+input,textarea,select,button{font:inherit;color:inherit}
+input:not([type=checkbox],[type=radio]),textarea,select{width:100%;background:var(--in);border:1px solid light-dark(#b4beb9,#46554e);border-radius:5px;padding:8px 11px;min-height:44px}
+input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--acc)}
+button{min-height:44px;padding:8px 16px;border-radius:5px;border:1px solid light-dark(#b4beb9,#46554e);background:var(--in);font-weight:600;cursor:pointer}button:hover{border-color:var(--ink)}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}button.txt{background:none;border:0;padding:0;min-height:32px;color:var(--acc);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.soft{color:var(--soft);font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--head);color:#fff;padding-block:22px}header p{color:#c6d8d1;margin-top:3px}
+#form{background:var(--field);border-bottom:1px solid var(--line);padding-block:26px 22px}
+.cols{display:grid;gap:0 48px}@media(min-width:680px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+fieldset{border:0;padding:0;margin:0 0 26px}legend{padding:0;font-size:20px;margin-bottom:10px}
+.lab{display:block;font-size:15px;font-weight:600}.lab>input,.lab>textarea{margin-top:4px;font-weight:400;font-size:17px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+*{margin-top:14px}
+.pick{position:relative}#opts{position:absolute;z-index:5;inset-inline:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--in);border:1px solid var(--soft);border-radius:5px;box-shadow:0 8px 24px #0002}
+#opts li{padding:8px 9px;min-height:42px;border-radius:3px;cursor:pointer}#opts li[aria-selected=true],#opts li:hover{background:var(--hi)}#opts li.none{cursor:default;background:none}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid light-dark(#b4beb9,#46554e);border-radius:5px;overflow:hidden;margin-bottom:14px;background:var(--in)}.seg label{position:relative;display:grid;place-items:center;min-height:42px;font-size:16px;cursor:pointer}.seg label+label{border-inline-start:1px solid var(--line)}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.seg label:has(:checked){background:var(--acc);color:var(--on);font-weight:600}.seg label:has(:focus-visible){outline:2px solid var(--acc);outline-offset:-4px}
+textarea{resize:vertical;display:block}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 52px 60px;gap:8px;align-items:center;min-height:46px;border-top:1px solid var(--line)}.q label{display:flex;gap:10px;align-items:center;min-height:44px}.q.off{color:var(--soft)}.q.hd{min-height:0;border:0;font-size:14px;color:var(--soft);padding-bottom:4px;margin-top:-28px}.q>:nth-child(n+2){text-align:right}.q .soft{font-size:14px}
+.q input:not([type=checkbox]),#cap{min-height:36px;padding:4px 9px;text-align:right}#cap{width:58px}.q.last{grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--line)}
+.own,.nm{position:relative;display:flex;gap:8px;align-items:center}.q.sub .nm{grid-column:span 2;padding-inline-start:28px}#dims .nm select{min-height:36px;padding:4px 4px;width:auto;max-width:100%;font-size:16px;text-overflow:ellipsis}.tip{flex:none;width:26px;min-height:26px;padding:0;border-radius:50%;font-size:14px;line-height:1}
+.bub{display:none;position:absolute;z-index:4;left:0;bottom:calc(100% + 6px);width:min(320px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:13px 15px;border-radius:6px;font-size:15px}.bub p+p{margin-top:8px}.bub pre{margin:6px 0;font:inherit;font-weight:600}.tip:hover+.bub,.tip[aria-expanded=true]+.bub{display:block}
+#goMsg,.err{font-weight:600;font-size:16px}.err{margin-top:8px;color:var(--bad)}#form :is(input,textarea)[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}#reset{margin-inline-start:auto}
+</style>
+<header><div class="wrap"><h1>Generate quota targets for your online survey</h1><p>SurveyQuotaKit, by Paul Musgrave. Any country, from UN and World Bank data.</p></div></header>
+<form id="form" novalidate><div class="wrap"><div class="cols"><div>
+<fieldset><legend>Sample</legend><div class="pair">
+<div class="pick"><label class="lab" for="country">Country<input id="country" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Start typing"></label><ul id="opts" role="listbox" aria-label="Matching countries" hidden></ul></div>
+<label class="lab" for="n">Sample size<input id="n" inputmode="numeric"></label></div><p class="err" id="e-sample" role="alert" hidden></p></fieldset>
+<fieldset><legend>Age</legend><div class="pair half"><label class="lab" for="from">From<input id="from" inputmode="numeric"></label><label class="lab" for="to">To<input id="to" inputmode="numeric" placeholder="No limit"></label></div>
+<div class="seg" role="radiogroup" aria-label="Age bands"><label for="pr-five"><input type="radio" name="preset" id="pr-five" value="five">5-year</label><label for="pr-ten"><input type="radio" name="preset" id="pr-ten" value="ten">10-year</label><label for="pr-broad"><input type="radio" name="preset" id="pr-broad" value="broad">Broad</label><label for="pr-custom"><input type="radio" name="preset" id="pr-custom" value="custom">Custom</label></div>
+<label class="lab" for="bands">Bands<textarea id="bands" rows="2" spellcheck="false"></textarea></label><p class="soft" id="bandHint" style="margin-top:6px" hidden></p><p class="err" id="e-age" role="alert" hidden></p></fieldset>
+</div>
+<fieldset id="quotas"><legend>Quotas</legend><div class="q hd"><span></span><span>Data</span><span>± points</span></div><div id="dims"></div>
+<div class="q last"><div class="own"><button type="button" class="txt" id="own">Add your own data</button><button type="button" class="tip" id="tip" aria-label="What is this?" aria-expanded="false" aria-describedby="bub">?</button><div class="bub" id="bub" role="tooltip"><p>For quotas on something not listed here, such as language or religion.</p><p>Paste each category with its percent or population:</p><pre>English, 60
+French, 22
+Other, 18</pre><p>It then gets targets and ranges like the rest. Saved in this browser only.</p></div></div></div>
+<div class="row" style="gap:8px;margin-top:10px"><label class="row" for="capOn" style="gap:10px"><input type="checkbox" id="capOn">Tolerance at most</label><label class="row" for="cap" style="gap:6px"><input id="cap" inputmode="decimal" aria-label="Most a group may vary, percent of its target">% of target</label></div><p class="err" id="e-quotas" role="alert" hidden></p></fieldset>
+</div><div class="row"><button class="main" id="go">Generate quotas</button><span id="goMsg" role="status"></span><button type="button" class="txt" id="reset">Start over</button></div></div></form>
+
+<style>#sugBand{background:var(--hi);padding-block:18px}#sugBand .wrap{border:0;padding-top:0}.sug{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:center;margin-top:10px}#pct{width:58px;min-height:36px;padding:4px 9px;text-align:right;display:inline-block;margin-inline:4px}</style>
+<section id="sugBand" hidden><div class="wrap"><div class="row" style="justify-content:space-between"><h3>Pool small groups?</h3><label for="pct" class="soft" style="color:inherit">Smallest groups adding up to <input id="pct" inputmode="decimal"> % or less</label></div><div id="sugs"></div></div></section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums;border-block:1.5px solid var(--ink)}
+th,td{padding:5px 0 5px 14px;text-align:right;vertical-align:baseline;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead tr>*{border-bottom:1px solid var(--ink);font-size:15px;color:var(--soft);padding-block:8px;vertical-align:bottom}
+#main .t{font-weight:700}#main tr.small .t{background:var(--hi);box-shadow:4px 0 0 var(--hi)}#main tbody th{padding-inline-start:16px}#main tbody .grp th,#main .all th{padding-inline-start:0}#main .grp th{font-weight:600;padding-top:14px}#main .grp button{margin-inline-start:8px;font-size:15px;min-height:24px}#main tbody:last-child tr:last-child>*{padding-bottom:10px}
+#main small{display:block;color:var(--soft);font-size:14px}#main .b{width:24%}#main .b i{display:block;height:7px;background:var(--acc);opacity:.75;min-width:1px}
+@media(max-width:620px){.b{display:none}#main{font-size:16px}th,td{padding-left:10px}#main tbody th{padding-inline-start:8px;overflow-wrap:anywhere}}
+.chk{background:var(--hi);padding:12px 16px;margin-top:14px;border-radius:5px;font-size:16px}.chk ul{margin:4px 0 0;padding-left:20px}
+</style>
+<section id="result" hidden><div class="wrap"><div class="top"><div><h2 id="tblTitle"></h2><p class="soft" id="who"></p></div><div class="row"><span id="said" role="status" class="soft"></span><button id="copyTable">Copy</button><button id="csv" hidden>Download CSV</button></div></div>
+<div class="scroll"><table id="main"></table></div><p class="soft" id="notes" style="margin-top:8px"></p><div id="checks" class="chk" hidden></div></div></section>
+
+<style>.qbox{max-height:340px;overflow:auto;border-block:1.5px solid var(--ink)}#qx{border:0}#qx thead th{position:sticky;top:0;background:var(--bg);box-shadow:0 1px 0 var(--ink);border:0}#qx td{border-top:1px solid var(--line)}#qx tr>:nth-child(3){text-align:left;padding-left:28px}#qx td:nth-child(2){font-weight:700}#count{width:auto}</style>
+<section id="qxBand" hidden><div class="wrap"><div class="top"><div><h2>Quota list</h2><p class="soft">These are caps. Track the lowest counts yourself. <span id="ask"></span></p></div><div class="row"><span id="saidQ" role="status" class="soft"></span><label for="count" class="row" style="gap:8px">Count<select id="count"><option value="max">Highest<option value="target">Target</select></label><button id="copyQx">Copy</button></div></div>
+<div class="qbox" tabindex="0"><table id="qx"><thead><tr><th>Quota<th>Count<th>When</thead><tbody></tbody></table></div></div></section>
+
+<style>#apx p{font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.55;max-width:68ch}#apx p+p{margin-top:12px}</style>
+<section id="apxBand" hidden><div class="wrap"><div class="top"><h2>Appendix text</h2><div class="row"><span id="saidA" role="status" class="soft"></span><button id="copyApx">Copy text</button><button id="copyTex">Copy LaTeX</button></div></div><div id="apx"></div></div></section>
+
+<style>#src{margin:10px 0 0;padding:0;list-style:none;font-size:16px}#src li{margin-top:6px;max-width:82ch}</style>
+<section id="srcBand" hidden><div class="wrap"><h2>Sources</h2><ul id="src"></ul></div></section>
+
+<style>
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:8px;padding:24px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#0b1512a6}dialog p{margin-top:4px}dialog .lab{margin-top:14px}dialog .row{margin-top:18px}
+#plist{max-height:300px;overflow:auto;border-block:1px solid var(--line);margin-top:12px}#plist label{display:grid;grid-template-columns:18px minmax(0,1fr) 56px 90px;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}#plist label span:nth-child(n+3){text-align:right}@media(max-width:480px){#plist label{grid-template-columns:18px minmax(0,1fr) 52px 44px}.long{display:none}}
+</style>
+<dialog id="pool" aria-labelledby="poolH"><h2 id="poolH"></h2><p id="poolP" class="soft"></p><div id="plist"></div><p id="poolSum" style="margin-top:12px;font-weight:600"></p><label class="lab" for="pname">Name<input id="pname"></label><div class="row"><button class="main" id="poolOk">Pool</button><button id="poolNo">Cancel</button></div></dialog>
+<dialog id="paste" aria-labelledby="pasteH"><h2 id="pasteH"></h2><p class="soft">One category per line, with its percent or population.</p>
+<label class="lab" for="pd">Name<input id="pd" list="dimNames" placeholder="Language"></label><datalist id="dimNames"></datalist>
+<label class="lab" for="pt">Categories<textarea id="pt" rows="7" placeholder="English, 60&#10;French, 22&#10;Other, 18"></textarea></label><label class="lab" for="ps">Source (optional)<input id="ps"></label>
+<p id="pmsg" role="status" style="margin-top:12px;font-weight:600"></p><div class="row"><button class="main" id="pasteOk">Add</button><button id="pasteNo">Cancel</button></div></dialog>
+
+<script src="data/population.js"></script><script src="engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),fmt=x=>Math.round(x).toLocaleString('en-US'),pc=x=>(x*100).toFixed(1)+'%',dash=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
+const big=x=>x>=1e9?(x/1e9).toFixed(2)+' billion':x>=1e6?(x/1e6).toFixed(1)+' million':x>=1e3?(x/1e3).toFixed(0)+' thousand':fmt(x);
+// Shown at the end of the appendix text. Fill in "by" with a name to credit. The address is added by itself on GitHub Pages.
+const CREDIT={tool:'SurveyQuotaKit',by:'Paul Musgrave',url:/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:''};
+const KEY='quota-table-1',UN=['Sex','Age','Sex by age'];
+const fresh=()=>({iso:null,n:2000,from:18,to:null,preset:'five',bands:Quota.presetBands('five',18,null),sex:true,age:true,interlock:false,on:{},tol:{},capOn:true,cap:20,minN:30,pct:5,count:'max',own:{},pools:{},level:{}});
+let S=fresh(),R=null,V=null,bad={},dl=null,poolDim=null,CHARS=[],T={};
+// S is what the controls say. R is a copy taken when Generate was pressed, and everything below the controls reads from it.
+const using=(st,f)=>{if(!st)return;const k=S;S=st;try{return f()}finally{S=k}};
+const byIso=Object.fromEntries(POPULATION.map(p=>[p.iso,p])),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const troubles=[],meta=d=>CHARS.find(c=>c.name===d),cname=()=>byIso[S.iso].name,mine=d=>S.own[S.iso]?.[d];
+const table=d=>mine(d)||T[d]?.[S.iso];
+// Geography comes in levels: 0 is the unit respondents report (state), higher ones group it (census region). The widest is the default.
+const tops=d=>table(d)?.levels||[],lev=d=>Math.min(S.level[S.iso]?.[d]??tops(d).length,tops(d).length),unit=d=>table(d)?.label||d,lab=d=>UN.includes(d)?d:!table(d)?(d==='Region'?'Region or state':d):lev(d)?tops(d)[lev(d)-1].label:unit(d);
+function rowsAt(d){const t=table(d),k=lev(d);if(!k)return t.rows;const m=new Map();for(const[c,v]of t.rows){const g=tops(d)[k-1].of[c];m.set(g,(m.get(g)||0)+v)}return[...m]}
+const units=(d,l)=>{const g=pools(d).find(p=>p.name===l)?.members||[l],k=lev(d);return k?table(d).rows.map(r=>r[0]).filter(c=>g.includes(tops(d)[k-1].of[c])):g};
+const pk=d=>lev(d)?d+'@'+lev(d):d,pools=d=>S.pools[S.iso]?.[pk(d)]||[],setPools=(d,p)=>{(S.pools[S.iso]??={})[pk(d)]=p};
+const covers=a=>!a?'':a==='ages 18 and over'&&S.from===18&&S.to===null?'Ages 18 and over.':`Covers ${a}, not ${ageLabel()}.`;
+const allDims=()=>[...new Set([...CHARS.map(c=>c.name),...Object.keys(S.own[S.iso]||{})])],onDims=()=>allDims().filter(d=>S.on[d]&&table(d));
+const ageLabel=()=>S.to===null?S.from+'+':S.from+'–'+S.to;
+function raw(d){const t=Quota.applyPools(rowsAt(d),pools(d)),tot=t.reduce((s,x)=>s+x.w,0);return t.map(r=>[r.label,r.w/tot])}
+
+// Country picker
+const keys=POPULATION.map(p=>({p,k:[p.name,...p.alt,p.iso].map(norm)}));let hits=[],at=0;
+const search=q=>{const k=norm(q);if(!k)return[];const rank=x=>x.k.some(s=>s===k)?0:x.k[0].startsWith(k)?1:x.k.some(s=>s.startsWith(k))?2:x.k.some(s=>s.includes(k))?3:9;return keys.map(x=>[rank(x),x.p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1])};
+function showOpts(){const q=$('country').value,open=norm(q)!=='';$('opts').hidden=!open;$('country').setAttribute('aria-expanded',open);$('opts').innerHTML=hits.length?hits.map((p,i)=>`<li id="o-${i}" role="option" data-iso="${p.iso}" aria-selected="${i===at}">${esc(p.name)}</li>`).join(''):'<li class="none">No country by that name. Try another spelling or a three-letter code.</li>';
+ if(open&&hits.length){$('country').setAttribute('aria-activedescendant','o-'+at);$('o-'+at).scrollIntoView({block:'nearest'})}else $('country').removeAttribute('aria-activedescendant')}
+const closeOpts=()=>{$('opts').hidden=true;$('country').setAttribute('aria-expanded',false);$('country').removeAttribute('aria-activedescendant')};
+function choose(iso){S.iso=iso;closeOpts();$('country').value=byIso[iso].name;$('country').blur();draw()}
+$('country').addEventListener('focus',e=>e.target.select());
+$('country').addEventListener('input',e=>{hits=search(e.target.value);at=0;showOpts()});
+$('country').addEventListener('keydown',e=>{if($('opts').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(hits.length){at=(at+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;showOpts()}}else if(e.key==='Enter'){e.preventDefault();if(hits[at])choose(hits[at].iso)}else if(e.key==='Escape')e.target.blur()});
+$('country').addEventListener('blur',()=>{closeOpts();$('country').value=S.iso?cname():''});
+$('opts').addEventListener('pointerdown',e=>e.preventDefault());
+$('opts').addEventListener('click',e=>{const i=e.target.closest('[data-iso]')?.dataset.iso;if(i)choose(i)});
+
+function drawControls(){for(const k of['n','from','bands','count'])if(document.activeElement!==$(k)&&!bad[k])$(k).value=S[k];
+ if(document.activeElement!==$('to')&&!bad.to)$('to').value=S.to??'';if(document.activeElement!==$('pct'))$('pct').value=S.pct;$('pr-'+S.preset).checked=true;$('capOn').checked=S.capOn;if(document.activeElement!==$('cap')&&!bad.cap)$('cap').value=S.cap;
+ const X=S.interlock&&S.sex&&S.age,q=(id,on,t,k,data,tol,about,cls='',menu='')=>`<div class="q ${cls}"><div class="nm"><label for="${id}"><input type="checkbox" id="${id}" ${on?'checked':''} ${cls.includes('off')?'disabled':''} ${menu?`aria-label="${esc(t)}"`:''}>${menu?'':esc(t)}</label>${menu}<button type="button" class="tip" aria-label="About ${esc(t)}" aria-expanded="false">?</button><div class="bub" role="tooltip">${about}</div></div>${cls==='sub'?'':`<span class="soft">${data}</span>`}${tol?`<input id="t-${id}" data-d="${esc(k)}" inputmode="decimal" aria-label="Tolerance for ${esc(t)}, points" value="${esc(bad['t-'+id]?.v??S.tol[k]??3)}">`:'<span></span>'}</div>`;
+ const wpp='<p>United Nations, World Population Prospects 2024. Medium projection for 1 January 2027, by single year of age.</p><p>Residents, not citizens.</p>';
+ const about=d=>{const t=table(d),m=mine(d)?null:meta(d);if(mine(d))return`<p>Your data.${t.source?' '+esc(t.source)+'.':''}</p>`;if(!t)return S.iso?`<p>Not available for ${esc(cname())}. You can add your own data below.</p>`:`<p>${esc(d==='Region'?'States, provinces or regions, where available.':m.source+'.')}</p>`;
+  return`<p>${esc(t.source||m.source)}${t.source?'':', '+esc(t.year)}.</p><p>${esc([covers(t.ages||m.ages),m.about,lev(d)?`Groupings follow ${t.grouping}.`:''].filter(Boolean).join(' '))}</p>${t.note?`<p>Check first: ${esc(t.note)}.</p>`:''}`};
+ const menu=(d,i)=>tops(d).length?`<select id="v-${i}" data-lev="${esc(d)}" aria-label="Geographic level">${[unit(d),...tops(d).map(l=>l.label)].map((l,k)=>`<option value="${k}" ${k===lev(d)?'selected':''}>${esc(l)} (${k?new Set(Object.values(tops(d)[k-1].of)).size:table(d).rows.length})`).join('')}</select>`:'';
+ $('dims').innerHTML=q('d-sex',S.sex,'Sex','Sex','2027',S.sex&&!X,wpp)+q('d-age',S.age,'Age','Age','2027',S.age&&!X,wpp)+(S.sex&&S.age?q('d-lock',S.interlock,'Cross sex with age','Sex by age','',X,'<p>A target for each sex within each age band. More groups, so smaller ones.</p>','sub'):'')+
+  allDims().map((d,i)=>{const t=table(d),on=!!S.on[d]&&(!!t||!S.iso);return q('x-'+i,on,lab(d),d,!S.iso?'':mine(d)?`<button type="button" class="txt" data-rm="${esc(d)}" aria-label="Remove ${esc(d)}">Remove</button>`:t?esc(t.year):'none',on,about(d),S.iso&&!t?'off':'',menu(d,i))}).join('');
+ $('bandHint').hidden=S.preset!=='custom';$('bandHint').textContent=`Type age ranges separated by commas, such as ${S.from}-${S.from+11}, ${S.from+12}-${S.from+26}, ${S.from+27}+. Cover every age from ${S.from}${S.to===null?' up':' to '+S.to}, with no gaps or overlaps. ${S.to===null?'End with a plus sign (65+) for no upper limit.':`End at ${S.to}.`}`}
+
+function drawSug(){let h='';const flagged=onDims().filter(d=>meta(d)?.suggest_pooling==='yes'&&!S.pools[S.iso]?.[pk(d)]);
+ for(const d of flagged){const r=raw(d),s=Quota.suggestPool(r,S.pct);if(!s)continue;const n=Math.round(s.share*S.n);
+  h+=`<div class="sug" data-d="${esc(d)}"><p><b>${esc(lab(d))}:</b> the ${s.names.length} smallest of ${r.length} make up ${pc(s.share)}, about ${n} people${n<S.minN?` (under ${S.minN})`:''}.</p><div class="row"><button data-a="yes">Pool them</button><button class="alt" data-a="pick">Choose</button><button class="alt" data-a="no">Keep separate</button></div></div>`}
+ $('sugBand').hidden=!(flagged.length&&(h||document.activeElement===$('pct')));$('sugs').innerHTML=h||'<p style="margin-top:10px">None at this level.</p>'}
+
+const agesText=()=>S.to===null?S.from+' and over':S.from+' to '+S.to;
+function drawTable(){$('tblTitle').textContent=`${cname()}, ages ${agesText()}`;$('who').textContent=`N = ${fmt(S.n)} · ${big(V.pop)} people`;
+ const row=(l,sh,t,lo,hi,c,x='')=>`<tr class="${c}"><th scope="row">${esc(dash(l))}${x}</th><td class="b">${sh<1?`<i style="width:${(sh*100).toFixed(1)}%"></i>`:''}</td><td>${sh<1?pc(sh):'100%'}</td><td class="t">${fmt(t)}</td><td>${fmt(lo)}</td><td>${fmt(hi)}</td></tr>`;
+ $('main').innerHTML='<thead><tr><th scope="col">Group</th><td class="b"></td><th scope="col">Share</th><th scope="col">Target</th><th scope="col">Lowest</th><th scope="col">Highest</th></tr></thead><tbody>'+row('Everyone',1,S.n,S.n,S.n,'all')+'</tbody>'+[...new Set(V.rows.map(r=>r.dim))].map(d=>`<tbody><tr class="grp"><th colspan="6" scope="rowgroup">${esc(lab(d))}${UN.includes(d)?'':`<button class="txt" data-pool="${esc(d)}">Pool</button>`}</th></tr>${V.rows.filter(r=>r.dim===d).map(r=>row(r.label,r.share,r.target,r.min,r.max,r.small?'small':'',r.members?`<small>${esc(r.members.join(', '))}</small><button class="txt" data-undo="${esc(d)}" data-l="${esc(r.label)}">Separate</button>`:'')).join('')}</tbody>`).join('');
+ $('notes').textContent=[V.rows.some(r=>r.small)&&`Shaded: under ${S.minN}.`,V.rows.some(r=>r.target>0&&r.min===0)&&'This tolerance lets some groups fall to zero.'].filter(Boolean).join(' ');
+ const ck=onDims().filter(d=>table(d).note).map(d=>`<li><b>${esc(lab(d))}:</b> ${esc(table(d).note)}.`);$('checks').hidden=!ck.length;$('checks').innerHTML=ck.length?'<b>Check first</b><ul>'+ck.join('')+'</ul>':''}
+
+const or=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a.at(-1);
+const cond=r=>r.dim==='Age'?'Age is '+r.label:r.dim==='Sex'?'Sex is '+r.label.toLowerCase():r.dim==='Sex by age'?`Sex is ${r.label.split(' ')[0].toLowerCase()} and age is ${r.label.split(' ').slice(1).join(' ')}`:table(r.dim).label?`${unit(r.dim)} is ${or(units(r.dim,r.label))}`:`${r.dim}: ${or(units(r.dim,r.label))}`;
+const qrows=()=>[[`${S.iso} | Total`,S.n,'Everyone'],...V.rows.map(r=>[`${S.iso} | ${lab(r.dim)} | ${r.label}`,S.count==='max'?r.max:r.target,cond(r)])];
+const list2=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function drawQx(){const g=onDims().filter(d=>lev(d)||pools(d).length).map(d=>unit(d).toLowerCase());$('ask').textContent=g.length?`Ask for each respondent’s ${list2(g)}. Each quota lists the answers it covers.`:'';$('qx').tBodies[0].innerHTML=qrows().map(r=>`<tr><td>${esc(r[0])}<td>${fmt(r[1])}<td>${esc(dash(r[2]))}`).join('')}
+function drawSrc(){const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}">${esc(t)}</a>`:esc(t);
+ const s=[`<b>Age and sex:</b> United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, 1 January 2027. Residents, not citizens.`];
+ for(const d of onDims()){const t=table(d),m=mine(d)?null:meta(d);s.push(`<b>${esc(lab(d))}:</b> ${link(t.url||m?.url,t.source||m?.source||'your data')}${m&&t.year&&!t.source?', '+esc(t.year):''}. ${m?esc(covers(t.ages||m.ages)):''}`)}
+ for(const t of troubles)s.push(`<b>Not loaded in full:</b> ${esc(t)}.`);
+ $('src').innerHTML=s.map(x=>`<li>${x}</li>`).join('')}
+
+const sig=x=>JSON.stringify([x.own[x.iso]||{},x.level[x.iso]||{},x.iso,x.n,x.from,x.to,x.bands,x.sex,x.age,x.interlock,Object.keys(x.on).filter(d=>x.on[d]).sort(),Object.entries(x.tol).filter(t=>t[1]!==3).sort(),x.capOn,x.cap]);
+const state=()=>({...S,shown:R&&{...R,pools:undefined}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
+// Controls changed: check them, but leave the generated table alone.
+function draw(ctl=true){if(document.activeElement!==$('country'))$('country').value=S.iso?cname():'';
+ if(bad.from||bad.to)delete bad.bands;else try{Quota.parseBands(S.bands,S.from,S.to);delete bad.bands}catch(e){flag('bands','age',e.message,S.bands)}
+ if(ctl)drawControls();errors();$('goMsg').textContent=R&&sig(R)!==sig(S)?'Settings changed. Generate again.':'';save()}
+function show(){for(const i of['result','qxBand','apxBand','srcBand'])$(i).hidden=!R;if(!R)$('sugBand').hidden=true;
+ using(R,()=>{V=Quota.country(byIso[S.iso],S.n,Quota.parseBands(S.bands,S.from,S.to),{sex:S.sex,age:S.age,interlock:S.interlock,cap:S.capOn?S.cap:null,tol:S.tol,minN:S.minN},onDims().map(d=>({dim:d,rows:rowsAt(d),pools:pools(d)})));drawSug();drawTable();drawQx();drawApx();drawSrc()});save()}
+$('form').addEventListener('submit',e=>{e.preventDefault();if(!S.iso){$('goMsg').textContent='Enter a country first.';$('country').focus();return}const x=Object.keys(bad)[0];if(x){$('goMsg').textContent='Fix the marked entries first.';$(x==='dims'?'d-sex':x).focus();return}
+ R={...S,on:{...S.on},tol:{...S.tol},own:structuredClone(S.own),level:structuredClone(S.level),when:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};show();draw();const t=$('sugBand').hidden?$('result'):$('sugBand');if(t.getBoundingClientRect().top>innerHeight*.7)t.scrollIntoView()});
+
+// Validation. A bad entry stays on screen, is marked, and blocks Generate.
+const num=(v,lo,hi,whole)=>{const t=v.trim().replace(whole?/[,\s]/g:/\s*%$/,''),x=Number(t);return/^\d*\.?\d+$/.test(t)&&x>=lo&&x<=hi&&(!whole||Number.isInteger(x))?x:null};
+const flag=(id,sec,msg,v)=>{if(msg)bad[id]={sec,msg,v};else delete bad[id]};
+function errors(){for(const id in bad)if(!$(id))delete bad[id];if(!S.sex&&!S.age&&!allDims().some(d=>S.on[d]&&(table(d)||!S.iso)))bad.dims={sec:'quotas',msg:'Tick at least one quota.'};else delete bad.dims;
+ for(const x of $('form').querySelectorAll('input:not([type=checkbox],[type=radio]),textarea'))x.toggleAttribute('aria-invalid',!!bad[x.id]),bad[x.id]&&x.setAttribute('aria-invalid','true');
+ for(const c of['sample','age','quotas']){const m=[...new Set(Object.values(bad).filter(b=>b.sec===c).map(b=>b.msg))];$('e-'+c).textContent=m.join(' ');$('e-'+c).hidden=!m.length}}
+$('n').addEventListener('input',e=>{const x=num(e.target.value,1,1e6,true);flag('n','sample',x===null&&'Sample size must be a whole number from 1 to 1,000,000.',e.target.value);if(x!==null)S.n=x;draw(false)});
+$('n').addEventListener('change',()=>{if(!bad.n)$('n').value=S.n});
+for(const k of['from','to'])$(k).addEventListener('change',()=>{const f=num($('from').value,0,98,true),blank=$('to').value.trim()==='',t=blank?null:num($('to').value,1,99,true);
+ flag('from','age',f===null&&'From must be a whole age from 0 to 98.',$('from').value);flag('to','age',!blank&&(t===null?'To must be blank or a whole age up to 99.':f!==null&&t<=f&&'To must be higher than From.'),$('to').value);
+ if(!bad.from&&!bad.to){S.from=f;S.to=t;if(S.preset!=='custom')S.bands=Quota.presetBands(S.preset,f,t)}draw()});
+document.querySelectorAll('[name=preset]').forEach(x=>x.addEventListener('change',e=>{S.preset=e.target.value;if(S.preset!=='custom')S.bands=Quota.presetBands(S.preset,S.from,S.to);draw();if(S.preset==='custom')$('bands').focus()}));
+$('bands').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('form').requestSubmit()}});
+$('bands').addEventListener('input',e=>{S.bands=e.target.value;S.preset='custom';$('pr-custom').checked=true;draw(false)});
+$('count').addEventListener('change',e=>{S.count=R.count=e.target.value;using(R,drawQx);save()});
+$('pct').addEventListener('input',e=>{const x=num(e.target.value,0,50);e.target.setAttribute('aria-invalid',x===null);if(x===null)return;S.pct=R.pct=x;using(R,drawSug);save()});
+$('dims').addEventListener('change',e=>{const v=e.target.dataset.lev;if(v){(S.level[S.iso]??={})[v]=+e.target.value;const id=e.target.id;draw();$(id)?.focus();return}if(e.target.type!=='checkbox')return;const i=e.target.id,c=e.target.checked;if(i==='d-sex')S.sex=c;else if(i==='d-age')S.age=c;else if(i==='d-lock')S.interlock=c;else S.on[allDims()[+i.slice(2)]]=c;draw();$(i)?.focus()});
+$('dims').addEventListener('click',e=>{const d=e.target.dataset.rm;if(d===undefined)return;delete S.own[S.iso][d];if(S.pools[S.iso])delete S.pools[S.iso][d];draw()});
+$('quotas').addEventListener('input',e=>{const t=e.target,d=t.dataset.d;if(d){const x=num(t.value,0,100);flag(t.id,'quotas',x===null&&`${d}: enter 0 to 100 points.`,t.value);if(x!==null)S.tol[d]=x}else if(t.id==='cap'){const x=num(t.value,0,100);flag('cap','quotas',x===null&&'% of target: enter 0 to 100.',t.value);if(x!==null)S.cap=x}else if(t.id==='capOn')S.capOn=t.checked;else return;draw(false)});
+
+// Pooling: a suggestion, a dialog, and a way back
+$('main').addEventListener('click',e=>{const d=e.target.dataset;if(d.pool!==undefined)using(R,()=>openPool(d.pool));else if(d.undo!==undefined){using(R,()=>setPools(d.undo,pools(d.undo).filter(p=>p.name!==d.l)));show()}});
+function addPool(d,labels,want){const had=pools(d),used=new Set(raw(d).map(r=>r[0]).filter(l=>!labels.includes(l)));let nm=want,k=2;while(used.has(nm))nm=want+' '+k++;
+ setPools(d,[...had.filter(p=>!labels.includes(p.name)),{name:nm,members:labels.flatMap(l=>had.find(p=>p.name===l)?.members||[l])}])}
+const poolName=d=>d==='Region'?'Other areas':'Other groups';
+$('sugs').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const d=e.target.closest('.sug').dataset.d;if(a==='pick')return using(R,()=>openPool(d));using(R,()=>a==='no'?setPools(d,[]):addPool(d,Quota.suggestPool(raw(d),S.pct).names,poolName(d)));show()});
+function openPool(d){poolDim=d;const r=raw(d).sort((a,b)=>a[1]-b[1]),s=meta(d)?.suggest_pooling==='yes'&&!pools(d).length?Quota.suggestPool(r,S.pct):null;
+ $('poolH').textContent=`${lab(d)}: ${cname()}`;$('poolP').textContent='Tick the groups to combine.';
+ $('plist').innerHTML=r.map((x,i)=>`<label for="p-${i}"><input type="checkbox" id="p-${i}" value="${esc(x[0])}" data-s="${x[1]}" ${s?.names.includes(x[0])?'checked':''}><span>${esc(x[0])}</span><span>${pc(x[1])}</span><span>${fmt(x[1]*S.n)}<span class="long"> people</span></span></label>`).join('');$('pname').value=s?poolName(d):'';sumPool();$('pool').showModal()}
+const ticked=()=>[...$('plist').querySelectorAll(':checked')];
+function sumPool(){const t=ticked(),sh=t.reduce((s,x)=>s+ +x.dataset.s,0),n=Math.round(sh*R.n);$('poolSum').textContent=t.length?`${t.length} ticked: ${pc(sh)}, about ${fmt(n)} people${n<S.minN?` (under ${S.minN})`:''}`:'Nothing ticked.';$('poolOk').disabled=t.length<2}
+$('plist').addEventListener('change',sumPool);$('poolNo').onclick=()=>$('pool').close();
+$('poolOk').onclick=()=>{const l=ticked().map(x=>x.value);using(R,()=>addPool(poolDim,l,$('pname').value.trim()||l.join(' + ')));$('pool').close();show()};
+
+// Pasted tables
+$('own').onclick=()=>{if(!S.iso){$('goMsg').textContent='Enter a country first.';$('country').focus();return}$('pasteH').textContent='Add your own data: '+cname();$('dimNames').innerHTML=allDims().map(d=>`<option>${esc(d)}`).join('');$('pmsg').textContent='';$('paste').showModal()};
+const shut=x=>document.querySelectorAll('.tip[aria-expanded=true]').forEach(t=>t!==x&&t.setAttribute('aria-expanded',false));
+document.addEventListener('click',e=>{const t=e.target.closest('.tip');shut(t);if(t)t.setAttribute('aria-expanded',t.getAttribute('aria-expanded')!=='true')});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('pasteNo').onclick=()=>$('paste').close();
+const readPaste=()=>Quota.parseTable($('pt').value);
+$('pt').addEventListener('input',()=>{const r=readPaste();$('pmsg').textContent=r.rows.length?`${r.rows.length} categories read.`+(r.bad.length?` Could not read: ${r.bad.slice(0,3).join(' / ')}`:''):''});
+$('pasteOk').onclick=()=>{const r=readPaste(),dim=$('pd').value.trim(),m=new Map(),no=t=>{$('pmsg').textContent=t};if(!dim)return no('Give it a name, such as Language.');if(UN.some(u=>u.toLowerCase()===dim.toLowerCase()))return no('Sex and age are already included. Use another name.');
+ if(r.bad.length)return no('Could not read: '+r.bad.slice(0,3).join(' / '));for(const x of r.rows)m.set(x.name,(m.get(x.name)||0)+x.value);if(m.size<2||![...m.values()].some(v=>v>0))return no('Enter at least two categories with numbers.');
+ const D=allDims().find(d=>d.toLowerCase()===dim.toLowerCase())||dim[0].toUpperCase()+dim.slice(1);(S.own[S.iso]??={})[D]={rows:[...m],source:$('ps').value.trim()};if(S.pools[S.iso])delete S.pools[S.iso][D];
+ S.on[D]=true;$('pt').value='';$('ps').value='';$('pd').value='';$('paste').close();draw()};
+
+// Appendix text, as plain sentences and as LaTeX with the table
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),PHRASE={'Urban or rural':'urban or rural residence','City, suburb, rural':'city, suburban or rural residence','Sex by age':'sex crossed with age'},low=d=>PHRASE[d]||lab(d).toLowerCase();
+function apx(){const D=[...new Set(V.rows.map(r=>r.dim))],t=D.map(d=>S.tol[d]??3),same=new Set(t).size===1,pts=x=>x+(x===1?' percentage point':' percentage points'),out=[];
+ let a=`The ${cname()} sample (N = ${fmt(S.n)}, ages ${agesText()}) used quotas for ${and(D.map(low))}. Targets are proportional to population shares, rounded. Each group could differ from its target by up to ${same?pts(t[0])+' of the sample':and(D.map((d,i)=>`${pts(t[i])} for ${low(d)}`))}${S.capOn?`${same?'':','} and by no more than ${S.cap}% of the target`:''}.`;
+ for(const d of D)for(const p of UN.includes(d)?[]:pools(d))a+=` For ${low(d)}, ${and(p.members)} were combined as “${p.name}”.`;for(const d of D)if(!UN.includes(d)&&lev(d))a+=` ${lab(d)} is as defined by ${table(d).grouping}.`;out.push(a);
+ const s=[];if(D.some(d=>UN.includes(d)))s.push(`${D.includes('Age')&&!D.includes('Sex')?'age':D.includes('Sex')&&!D.includes('Age')?'sex':'sex and age'}, United Nations, World Population Prospects 2024 (medium projection for 1 January 2027, all residents)`);
+ for(const d of D)if(!UN.includes(d)){const x=table(d),m=mine(d)?null:meta(d);s.push(`${low(d)}, ${x.source||m?.source||'[add source]'}${x.year||m?` (${[x.source?'':x.year,x.ages||m?.ages].filter(Boolean).join(', ')})`:''}`)}
+ out.push(`Population shares: ${s.join('; ')}.`);
+ const lic=[...new Set([D.some(d=>UN.includes(d))&&'United Nations, DESA, Population Division (CC BY 3.0 IGO)',...D.map(d=>!UN.includes(d)&&!mine(d)&&meta(d)?.credit)])].filter(Boolean);
+ out.push(`Quotas calculated with ${CREDIT.tool}${CREDIT.by?` by ${CREDIT.by}`:''}${CREDIT.url?`, ${CREDIT.url}`:''}, ${S.when}.${lic.length?` Data: ${lic.join('; ')}.`:''}`);return out}
+function drawApx(){$('apx').innerHTML=apx().map(x=>`<p>${esc(x)}</p>`).join('')}
+function tex(){const e=x=>String(x).replace(/[\\&%$#_{}~^]/g,c=>({'\\':'\\textbackslash{}','~':'\\textasciitilde{}','^':'\\textasciicircum{}'})[c]||'\\'+c).replace(/“/g,'``').replace(/”/g,"''").replace(/(\d)[-–](\d)/g,'$1--$2'),L='\\\\',t=apx(),lab='tab:quotas-'+S.iso.toLowerCase();
+ return['% Needs \\usepackage{booktabs}',e(t[0])+` Table~\\ref{${lab}} lists the quotas.`,'',e(t[1]),'','\\begin{table}[htbp]','\\centering',`\\caption{Quotas, ${e(cname())} ($N = ${fmt(S.n).replace(/,/g,'{,}')}$)}`,`\\label{${lab}}`,'\\begin{tabular}{lrrrr}','\\toprule',`Group & Share (\\%) & Target & Lowest & Highest ${L}`,
+  ...[...new Set(V.rows.map(r=>r.dim))].flatMap(d=>['\\midrule',`\\multicolumn{5}{l}{\\textit{${e(lab(d))}}} ${L}`,...V.rows.filter(r=>r.dim===d).map(r=>`${e(r.label)} & ${(r.share*100).toFixed(1)} & ${fmt(r.target)} & ${fmt(r.min)} & ${fmt(r.max)} ${L}`)]),'\\bottomrule','\\end{tabular}','\\end{table}','',e(t[2])].join('\n')}
+
+const say=(el,t)=>{$(el).textContent=t;setTimeout(()=>{$(el).textContent=''},4000)},copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);say(el,'Copied.')}catch{say(el,'Your browser blocked copying.')}},tsv=a=>a.map(r=>r.join('\t')).join('\n');
+$('copyTable').onclick=()=>using(R,()=>copy(tsv([['Country','Characteristic','Group','Share','Target','Lowest','Highest'],[cname(),'Total','Everyone','100.0%',S.n,S.n,S.n],...V.rows.map(r=>[cname(),lab(r.dim),r.label,pc(r.share),r.target,r.min,r.max])]),'said'));
+$('copyQx').onclick=()=>using(R,()=>copy(tsv([['Quota name','Count','Respondent is'],...qrows()]),'saidQ'));
+$('copyApx').onclick=()=>using(R,()=>copy(apx().join('\n\n'),'saidA'));
+$('copyTex').onclick=()=>using(R,()=>copy(tex(),'saidA'));
+const prov=d=>{if(UN.includes(d))return[2027,ageLabel().replace('–','-'),'UN WPP 2024, 1 January 2027',''];const t=table(d),m=mine(d)?null:meta(d);return[t.year||'',t.ages||m?.ages||'',t.source||m?.source||'user table',t.note||'']};
+const isPct=d=>!UN.includes(d)&&table(d).rows.reduce((s,r)=>s+r[1],0)<101;
+const csvText=()=>{const q=x=>/[",\n]/.test(x)?'"'+String(x).replace(/"/g,'""')+'"':x;return'\ufeff'+[['iso3','country','n','ages','characteristic','group','members','population','share','target','min','max','small','data_year','data_ages','source','check'],...V.rows.map(r=>[S.iso,cname(),S.n,ageLabel().replace('–','-'),lab(r.dim),r.label,(UN.includes(r.dim)?[]:units(r.dim,r.label)).join('; '),isPct(r.dim)?'':Math.round(r.pop),r.share.toFixed(6),r.target,r.min,r.max,+r.small,...prov(r.dim)])].map(r=>r.map(q).join(',')).join('\r\n')},fname=()=>`quotas-${S.iso}-${S.n}.csv`;
+const web=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));a.download=fname();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+if(window.claude?.use)window.claude.use('downloads').then(d=>{if(d){dl=d;$('csv').hidden=false}});else $('csv').hidden=false;
+$('csv').onclick=async()=>{if(!dl)return using(R,web);try{await using(R,()=>dl.save({filename:fname(),data:csvText()}))}catch{say('said','The file was not saved.')}};
+$('reset').onclick=()=>{bad={};S=fresh();R=null;show();draw()};
+
+window.claude?.hot?.snapshot(state);
+// Earlier versions kept a list of countries. A list of one carries over; a longer one starts at the country question.
+const boot=d=>{let o=d&&d.bands?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.bands){const l=o.list;delete o.list;if(l?.length===1){o.iso=l[0].iso;o.n=l[0].n??o.n}const w=o.shown;delete o.shown;S={...fresh(),...o};if(!byIso[S.iso])S.iso=null;if(w&&byIso[w.iso])R={...fresh(),...w,own:w.own||S.own,pools:S.pools}}show();draw()};
+const get=async f=>{const r=await fetch(f);if(!r.ok)throw Error();return r.text()};
+(async()=>{try{CHARS=Quota.csv(await get('data/characteristics.csv')).filter(c=>c.name&&c.file)}catch{troubles.push('data/characteristics.csv. Only sex and age are available. This happens when the page is opened from a folder and not from a web address')}
+ await Promise.all(CHARS.map(async c=>{try{const r=Quota.characteristic(await get('data/'+c.file),i=>!!byIso[i]);T[c.name]=r.tables;if(r.problems.length)troubles.push(`${c.file}: ${r.problems.slice(0,3).join('; ')}${r.problems.length>3?` and ${r.problems.length-3} more`:''}`)}catch{T[c.name]={};troubles.push('data/'+c.file+' could not be opened')}}));
+ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)})();
+}</script>
+</body></html>

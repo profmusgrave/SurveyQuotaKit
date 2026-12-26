@@ -1,0 +1,5 @@
+name,file,ages,suggest_pooling,about,source,url,credit
+Region,region.csv,all ages,yes,,"National sources, listed for each country in the file",,
+Urban or rural,urban-rural.csv,all ages,no,Each country sets its own definition of urban.,"World Bank, World Development Indicators (SP.URB.TOTL.IN.ZS)",https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS,World Bank (CC BY 4.0)
+"City, suburb, rural",city-suburb-rural.csv,all ages,no,"The same density rules everywhere: a city has at least 50,000 people at 1,500 or more per square km. People may describe their own area differently.","European Commission, Joint Research Centre, Degree of Urbanisation (2025), via Our World in Data",https://ourworldindata.org/urbanization,"European Commission, Joint Research Centre, and Our World in Data (CC BY 4.0)"
+Education,education.csv,ages 25 and over,no,Highest level completed.,"World Bank, World Development Indicators (SE.PRM.CUAT.ZS, SE.SEC.CUAT.LO.ZS, SE.SEC.CUAT.UP.ZS, SE.TER.CUAT.BA.ZS)",https://data.worldbank.org/indicator/SE.SEC.CUAT.UP.ZS,World Bank (CC BY 4.0)
