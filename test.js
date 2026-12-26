@@ -23,21 +23,21 @@ for (const k of ['five', 'ten', 'broad']) for (const f of [15, 16, 18, 21, 25]) 
 // Webster: exact sum, and no group ever loses a respondent when N rises
 const w = X.Region.IND.rows.map(r => r[1]); let prev = w.map(() => 0);
 for (let n = 1; n <= 4000; n++) { const s = Q.webster(w, n); assert.equal(sum(s), n); s.forEach((v, i) => assert(v >= prev[i], 'fell at ' + n)); prev = s; }
-// every country, several N, both modes: totals agree and ranges contain targets
+// every country, several N, both modes: totals agree and no cap is below its target
 const bands = Q.parseBands(Q.presetBands('five', 18, null), 18, null);
 let checks = 0;
 for (const p of P) for (const n of [100, 537, 2000, 2500]) for (const interlock of [false, true]) for (const cap of [null, 20]) {
   const r = Q.country(p, n, bands, { sex: true, age: true, interlock, cap, tol: {}, minN: 30 }, []);
   for (const d of new Set(r.rows.map(x => x.dim))) assert.equal(sum(r.rows.filter(x => x.dim === d).map(x => x.target)), n);
-  for (const x of r.rows) { assert(x.min <= x.target && x.target <= x.max && x.min >= 0 && x.max <= n); assert(Math.abs(x.target - x.share * n) < 1.6, p.name + x.label + x.target + ' ' + x.share * n); checks++; }
+  for (const x of r.rows) { assert(x.target <= x.max && x.max <= n); assert(Math.abs(x.target - x.share * n) < 1.6, p.name + x.label + x.target + ' ' + x.share * n); checks++; }
   if (interlock) { const m = Q.country(p, n, bands, { sex: true, age: true, interlock: false, cap, tol: {}, minN: 30 }, []);
     assert.equal(sum(r.rows.slice(0, 10).map(x => x.target)), m.rows[0].target);
     bands.forEach((b, i) => assert.equal(r.rows[i].target + r.rows[i + 10].target, m.rows[2 + i].target)); }
 }
 // tolerance
-assert.deepEqual(Q.range(0.5, 2000, 1000, 3, null), { min: 940, max: 1060 });
-assert.deepEqual(Q.range(0.1, 2000, 200, 3, 20), { min: 160, max: 240 });
-// pooling: Canada at 1% and 5%, checked by hand earlier
+assert.equal(Q.highest(0.5, 2000, 1000, 3, null), 1060);
+assert.equal(Q.highest(0.1, 2000, 200, 3, 20), 240);
+// pooling: Canada at 1% and 5%
 const can = X.Region.CAN.rows;
 assert.deepEqual(Q.suggestPool(can, 1).names.sort(), ['Northwest Territories', 'Nunavut', 'Prince Edward Island', 'Yukon']);
 assert.equal(Q.suggestPool(can, 5).names.length, 6);
@@ -50,5 +50,5 @@ assert.deepEqual(Q.parseTable('Aysén 100.745\nBiobío 1.613.059').rows.map(r =>
 assert.deepEqual(Q.parseTable('Primary; 32,5%\nTertiary: 12.5').rows.map(r => r.value), [32.5, 12.5]);
 assert.deepEqual(Q.parseTable('Chile, Primary or less, 20\nIndia\tTertiary\t14', fc).rows, [{ iso: 'CHL', name: 'Primary or less', value: 20 }, { iso: 'IND', name: 'Tertiary', value: 14 }]);
 console.log('All tests passed:', P.length, 'countries,', checks, 'quota rows checked.');
-const show = (i, n) => { const r = Q.country(by(i), n, bands, { sex: true, age: true, cap: 20, tol: {}, minN: 30 }, []); console.log(i, Math.round(r.pop), r.rows.map(x => x.label + ':' + x.target + ' [' + x.min + '-' + x.max + ']').join('  ')); };
+const show = (i, n) => { const r = Q.country(by(i), n, bands, { sex: true, age: true, cap: 20, tol: {}, minN: 30 }, []); console.log(i, Math.round(r.pop), r.rows.map(x => x.label + ':' + x.target + ' (' + x.max + ')').join('  ')); };
 if (process.argv[2]) ['IND', 'CHL', 'NAM'].forEach(i => show(i, 2000));

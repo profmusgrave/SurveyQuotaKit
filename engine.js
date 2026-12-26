@@ -60,13 +60,12 @@ var Quota = (function () {
     }
     return { F, M: ageT.map((t, i) => t - F[i]) };
   }
-  // Allowed range around the exact target: tol points of n, but never more than cap% of the group's own target.
-  function range(share, n, target, tol, cap) {
+  // The most a group may reach: tol points of n over the exact target, but never more than cap% of the target over it.
+  function highest(share, n, target, tol, cap) {
     const exact = share * n;
     let w = tol / 100 * n;
     if (cap !== null) w = Math.min(w, cap / 100 * exact);
-    const lo = Math.max(0, Math.ceil(exact - w - 1e-9)), hi = Math.min(n, Math.floor(exact + w + 1e-9));
-    return { min: Math.min(lo, target), max: Math.max(hi, target) };
+    return Math.max(target, Math.min(n, Math.floor(exact + w + 1e-9)));
   }
   // The smallest K categories whose combined share is at most pct. Fewer than two is no pool.
   function suggestPool(rows, pct) {
@@ -92,7 +91,7 @@ var Quota = (function () {
     const rows = [];
     const add = (dim, label, w, tot, target, members) => {
       const share = tot > 0 ? w / tot : 0;
-      rows.push(Object.assign({ dim, label, members: members || null, pop: w, share, target, small: w > 0 && target < opt.minN }, range(share, n, target, tol(dim), cap)));
+      rows.push({ dim, label, members: members || null, pop: w, share, target, max: highest(share, n, target, tol(dim), cap), small: w > 0 && target < opt.minN });
     };
     const sexT = webster([F, M], n), age = bands.map((b, i) => f[i] + m[i]), ageT = webster(age, n);
     if (opt.interlock && opt.sex && opt.age) {
@@ -163,6 +162,6 @@ var Quota = (function () {
     for (const iso of Object.keys(tables)) if (tables[iso].rows.length < 2 || !tables[iso].rows.some(r => r[1] > 0)) { problems.push(iso + ' has fewer than two categories'); delete tables[iso]; }
     return { tables, problems };
   }
-  return { csv, characteristic, parseBands, presetBands, webster, interlock, range, suggestPool, applyPools, country, parseTable };
+  return { csv, characteristic, parseBands, presetBands, webster, interlock, highest, suggestPool, applyPools, country, parseTable };
 })();
 if (typeof module !== 'undefined') module.exports = Quota;

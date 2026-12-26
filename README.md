@@ -2,21 +2,41 @@
 
 By Paul Musgrave.
 
-Quota targets for any country, scaled to your N, with tolerances. One page, no server and no build step.
+Quota targets for online surveys in any country. Choose a country and a sample size, and get targets for sex, age, region, education and more, each with the highest count to allow, plus text for your appendix.
 
 **Use it:** https://profmusgrave.github.io/SurveyQuotaKit/
 
-## Run it yourself
+## What it covers
 
-The page is hosted by GitHub Pages from the `main` branch: Settings, then Pages, "Deploy from a branch", `main`, `/ (root)`.
+| Characteristic | Countries | Population | Source |
+|---|---|---|---|
+| Sex, age | 236 | Any age range, by single year | UN World Population Prospects 2024, projection for 1 January 2027 |
+| Urban or rural | 211 | All ages, 2025 | World Bank, World Development Indicators |
+| City, suburb, rural | 200 | All ages, 2020 | European Commission, Joint Research Centre, via Our World in Data |
+| Education | 176 | Ages 25 and over, latest year since 2010 | World Bank, World Development Indicators |
+| Region | 5 | Ages 18 and over for the US, all ages elsewhere | National statistics for Canada, Chile, India, Namibia and the US |
 
-If you double-click `index.html` on your own computer, only sex and age load, because browsers block pages from reading local files. Run `python3 -m http.server` in this folder and open `localhost:8000` to test everything.
+You can also paste in your own figures for anything else.
+
+## How the numbers are made
+
+- **Target:** the group's share of the population times your sample size, rounded so that the targets add up to the sample.
+- **Highest:** the target plus the points you allow, but never more than your chosen percentage of the target over it.
+- **Combining small groups:** the tool suggests combining the smallest groups when together they fall below a threshold you set. You decide.
+- **Education:** the World Bank publishes cumulative levels, such as "at least primary". The categories here are the differences between them.
+
+## Limits
+
+- UN figures count residents, whatever their citizenship. For a survey of citizens they can be badly wrong, for example in the Gulf states.
+- Education shares describe people aged 25 and over, not all adults. For 16 countries the series has a sudden break, and the page warns you.
+- "Urban or rural" follows each country's own definition. "City, suburb, rural" uses one definition everywhere, and in much of Asia and Africa it counts far fewer people as rural. The page warns you where the two differ by more than 20 points.
+- The UN revised its figures for Togo in January 2026. That revision is not included.
 
 ## Add a characteristic
 
-No code changes. Two steps:
+This needs no code.
 
-1. **Put a CSV in `data`**, for as many countries as you have. Values can be percentages or population counts.
+1. Put a CSV in `data`, covering as many countries as you have. Values can be percentages or counts.
 
    ```
    iso3,category,value,year
@@ -24,55 +44,29 @@ No code changes. Two steps:
    KEN,Not employed,31.8,2025
    ```
 
-   Optional columns: `year`; `note` (shown as a warning); `ages`, `source` and `url` (where a country differs from the rest); `label` (what respondents report, such as `State`).
-
-   To offer wider levels of the same thing, add `level2` and `level2_name` (and `level3`, `level3_name`), with `grouping` for who defines them. See the US rows in `region.csv`: `Maine`, `New England`, `Census division`, `Northeast`, `Census region`.
-
-2. **Add a line to `data/characteristics.csv`**:
+2. Add a line for it to `data/characteristics.csv`.
 
    ```
    name,file,ages,suggest_pooling,about,source,url,credit
    Employment,employment.csv,ages 15 and over,no,Modeled ILO estimates.,World Bank WDI,https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS,World Bank (CC BY 4.0)
    ```
 
-   `suggest_pooling` is `yes` for characteristics with many small categories, such as region.
+The CSV can also have these columns:
 
-Reload the page and the characteristic appears as a tick box with the year of its data. Countries missing from the file show "no data". Codes that are not countries, such as World Bank aggregates, are skipped. Run `node test.js` to check every file.
+- `note`: a warning to show for that country.
+- `ages`, `source`, `url`: for a country that differs from the rest.
+- `label`: what respondents report, such as `State`.
+- `level2`, `level2_name`, `level3`, `level3_name`: wider groupings of the same categories, such as census divisions and regions. `grouping` says who defines them. The US rows in `data/region.csv` are an example.
 
-## Credit line
+Set `suggest_pooling` to `yes` for a characteristic with many small categories.
 
-The appendix text ends with a credit line. To change it, open `index.html` and find `const CREDIT`. The page address is added by itself on GitHub Pages.
+To try it on your own computer, run `python3 -m http.server` in this folder and open `localhost:8000`. Run `node test.js` to check every data file.
 
-## What is included
+## License and data
 
-| Characteristic | Countries | Population | Source |
-|---|---|---|---|
-| Sex, age | 236 | Any age range, by single year | UN World Population Prospects 2024, 1 January 2027 |
-| Urban or rural | 211 | All ages, 2025 | World Bank WDI |
-| Education | 176 | Ages 25 and over, latest year since 2010 | World Bank WDI |
-| City, suburb, rural | 200 | All ages, 2020 | European Commission JRC, via Our World in Data |
-| Region | 5 | US ages 18 and over, others all ages | National statistical offices. India, Canada, Chile, Namibia and the US so far |
+The code is under the MIT license. The data keep their own terms:
 
-## How the numbers are made
-
-- **Share:** the group's population divided by everyone in the reference population.
-- **Target:** share times N, rounded by the Webster (Sainte-Laguë) method. Targets add up to N, and raising N never lowers one.
-- **Range:** the exact target plus or minus your points of N, but no more than your chosen percent of the target itself.
-- **Pooling:** the smallest categories whose combined share stays at or below your threshold. It is only a suggestion.
-- **Education:** WDI publishes cumulative levels ("at least primary"). The categories are the differences between them, using the latest year in which a country has all four.
-
-## Limits to know about
-
-- UN figures count residents, whatever their citizenship. For a survey of citizens they can be badly wrong, for example in the Gulf states.
-- Age and sex use the UN's original 2024 files. The UN revised Togo in January 2026, and that change is not included.
-- Education covers ages 25 and over, not 18 and over. 16 countries have a sudden break in the series and carry a warning.
-- "Urban or rural" follows each country's own definition. "City, suburb, rural" uses one definition everywhere, and in much of Asia and Africa it counts far fewer people as rural. The page warns where the two differ by more than 20 points.
-- Survey software can cap a group at its highest count. It cannot enforce the lowest.
-
-## Licenses
-
-Code: MIT, see `LICENSE`. The data keep their own terms:
-
-### Data
-
-UN data: United Nations, DESA, Population Division, World Population Prospects 2024, CC BY 3.0 IGO, taken from the [wpp2024](https://github.com/PPgp/wpp2024) R package. World Bank data: World Development Indicators, CC BY 4.0, taken from the [Open Numbers mirror](https://github.com/open-numbers/ddf--open_numbers--world_development_indicators) of October 2026. City, suburb and rural shares: European Commission, Joint Research Centre, via Our World in Data, CC BY 4.0. Regional populations: the statistical offices named in `data/region.csv`.
+- **UN:** United Nations, DESA, Population Division, World Population Prospects 2024, CC BY 3.0 IGO, from the [wpp2024](https://github.com/PPgp/wpp2024) R package.
+- **World Bank:** World Development Indicators, CC BY 4.0, from the [Open Numbers copy](https://github.com/open-numbers/ddf--open_numbers--world_development_indicators) of October 2026.
+- **City, suburb, rural:** European Commission, Joint Research Centre, via Our World in Data, CC BY 4.0.
+- **Region:** the statistical offices named in `data/region.csv`.
